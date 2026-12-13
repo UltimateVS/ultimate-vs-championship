@@ -1085,8 +1085,10 @@
   window.toggleSecond = () => { state.secondOpen = !state.secondOpen; render(); };
 
   const monKey = m => `${m.team}|${m.poke}|${m.nick}`;
+  const isMega = p => /-mega(-[xy])?$/.test(String(p || ''));
+  const baseSpecies = p => String(p || '').replace(/-mega(-[xy])?$/, '');
   // mode 'tot' = kills totales · 'avg' = kills por combate (kills ÷ combates en los que ha participado como titular)
-  // Agrupa por equipo + especie (sin el mote): si un mote se escribe distinto en algún combate (p. ej. en el 2vs2) no se parte en dos filas.
+  // Agrupa por equipo + especie (sin el mote; la mega cuenta como la forma normal): si un mote se escribe distinto en algún combate (p. ej. en el 2vs2) no se parte en dos filas.
   // Se muestra el último mote apuntado.
   function killRanking(j, mode) {
     if (j === 'T') j = null;
@@ -1095,8 +1097,9 @@
       if (j && e.j !== j) continue;
       for (const cb of e.combats) for (const lado of ['Local', 'Visitante']) for (const m of cb.sides[lado].tit) {
         if (!m.poke) continue;
-        const k = `${m.team}|${m.poke}`;
+        const k = `${m.team}|${baseSpecies(m.poke)}`;   // la mega y la forma normal cuentan como el mismo pokémon
         const r = map[k] || (map[k] = { team: m.team, poke: m.poke, nick: m.nick, kills: 0, combats: 0 });
+        if (isMega(m.poke)) r.poke = m.poke;               // si ha megaevolucionado en algún combate, se ve la imagen de la mega
         if (m.nick) r.nick = m.nick;
         r.kills += m.kills; r.combats++;
       }
